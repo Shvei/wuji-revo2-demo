@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pyagxarm_vendor</name><version>1.0.0</version>
+  <description>Expose the pinned, unmodified pyAgxArm Python SDK to ROS.</description>
+  <maintainer email="maintainer@example.org">Demo maintainer</maintainer>
+  <license>LGPL-3.0-only</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>python3-can</exec_depend><exec_depend>python3-typing-extensions</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

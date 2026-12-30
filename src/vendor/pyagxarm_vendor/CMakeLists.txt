@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(pyagxarm_vendor)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(pyAgxArm PACKAGE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/upstream/pyAgxArm")
+install(FILES upstream/LICENSE DESTINATION share/${PROJECT_NAME})
+ament_package()

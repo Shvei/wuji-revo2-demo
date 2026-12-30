@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>revo2_command_model</name><version>0.1.0</version>
+  <description>Shared Revo2 joint and timing contracts; no hardware access.</description>
+  <maintainer email="maintainer@example.org">Demo maintainer</maintainer>
+  <license>Private local demo; see workspace source notes</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

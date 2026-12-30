@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>wuji_revo2_retarget</name><version>0.1.0</version>
+  <description>Wuji skeleton and joint angles to Revo2 joint targets.</description>
+  <maintainer email="maintainer@example.org">Demo maintainer</maintainer>
+  <license>Private local demo; see workspace source notes</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>revo2_command_model</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>wuji_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

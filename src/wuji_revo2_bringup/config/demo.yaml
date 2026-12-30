@@ -1,0 +1,92 @@
+/**:
+  ros__parameters:
+    # 【重启生效】以下行程映射由 retarget 和 bridge 共用，须同时加载。
+    # 张手/握拳映射：以下是示例端点，不是真机标定结果。
+    # 六路顺序：拇指屈曲（thumb_tip）、拇指侧摆（thumb_base）、食指、中指、无名指、小指。
+    open_rad:   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]                   # 张手时的重定向目标角（rad）
+    closed_rad: [1.0472, 1.5184, 1.4661, 1.4661, 1.4661, 1.4661]  # 握拳时的重定向目标角（rad）
+    open_cmd:   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]                   # 张手对应的 SDK 位置档位，不是速度
+    closed_cmd: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]       # 握拳对应的 SDK 位置档位，各指可反向标定
+
+    # 【重启生效】控制模式：
+    # 对齐参考项目：电流反馈仅用于观测，不设置软件电流停机阈值。
+    # 旧 max_abs_current_sdk / effective_max_abs_current_sdk 参数已弃用，填写也不生效。
+    # 本程序不改设备端电流参数；电机堵转等状态故障仍会禁用遥操。
+    control_mode: speed     # speed：按位置误差算速度并调用 speed_ctrl()；position：直接下发位置
+    max_units_per_s: 15.0   # 【bridge 在线】位置指令每秒最大变化档数。已开始的回零沿用原速，不参与速度 PD
+
+    # 【bridge 在线】以下全部速度参数可用 rqt_reconfigure 修改，按 Enter 生效，不自动写回文件。
+    # 速度模式：参考项目的 Python PD 每秒计算 100 次，常规硬件速度指令最多每秒发送 20 次。
+    # 先对目标角滤波：权重越大，越快跟上新目标，也越容易传入手套抖动。
+    target_filter_alpha: 0.45                 # 小幅变化时，新目标在本次滤波中的权重
+    target_filter_fast_alpha: 0.9             # 大幅变化时使用的权重；参考算法实际取快、慢权重两者的较大值
+    target_filter_fast_threshold: 0.095993109 # 新目标与上次滤波目标相差至少约 5.5°（配置单位 rad）时切到快速滤波
+
+    # 基础角速度 = Kp × 位置误差 + Kd × 滤波后的误差变化率；误差 = 滤波目标角 − 实测角。
+    velocity_kp: 10.0                # 跟随落后且速度未到上限时，增大它会提高追赶速度；过大可能振荡
+    velocity_kd: 0.0                # 误差变化率增益；0 表示只用比例控制
+    derivative_alpha: 0.25          # 最新误差变化率的滤波权重；Kd 为 0 时不影响输出
+    velocity_deadband: 0.013962634  # 食指、中指、小指的位置误差死区（rad，约 0.8°）；区内输出零速
+    velocity_max: 4.0               # PD 角速度幅值上限（rad/s）；不是 SDK 速度档位
+    velocity_slew_rate: 1.0         # 每次软件更新允许的角速度变化量（rad/s），不是每秒的加速度；换向先清零
+
+    # 分指调节：以下倍率作用于该指的速度，不改变控制频率。
+    thumb_velocity_deadband: 0.020943951  # 拇指两关节的位置误差死区（rad，约 1.2°）
+    thumb_velocity_min: 0.0               # 死区外的最小角速度补偿（rad/s）；0 关闭，仍受近目标制动限制
+    thumb_velocity_kp_scale: 2.4          # 拇指两关节的倍率，乘在整个 PD 输出上
+    thumb_velocity_brake_zone: 0.209439510 # 拇指近目标制动区宽度（rad，约 12°）
+    thumb_velocity_brake_max: 1.256637061  # 制动区内按此值 × |误差| / 区宽限速（rad/s）；越近越慢
+    ring_velocity_deadband: 0.020943951   # 无名指的位置误差死区（rad，约 1.2°）
+    ring_velocity_min: 0.0                # 无名指死区外的最小角速度补偿（rad/s）；0 关闭
+    ring_velocity_kp_scale: 1.5           # 无名指的倍率，乘在整个 PD 输出上
+    four_finger_extension_velocity_scale: 1.5  # 食指到小指伸张时（关节角速度为负）的速度倍率，不作用于屈曲
+
+    # pyAgxArm 输出：先把 rad/s 换成 SDK 速度档位，再限幅并取整。sent_speed 显示的是档位，不是实测速度。
+    sdk_speed_per_rad_s: 20.0 # 每 1 rad/s 对应的 SDK 速度档数；此系数是示例值，未经真机标定
+    max_abs_speed_sdk: 100    # 每路最终允许的范围为 ±100；单路峰值约为 min(velocity_max × sdk_speed_per_rad_s, max_abs_speed_sdk)
+
+    # 【retarget 在线】Wuji 手套输入：校准骨架坐标与屈曲方向，不直接调节电机速度。
+    min_confidence: 0.1              # 骨架点或手指角度的置信度低于此值时，拒绝该帧
+    position_scale: 1.0              # 相对手腕的骨架坐标缩放系数；1.0 保持原尺度
+    position_offset_m: [0.0, 0.0, 0.0] # 旋转、缩放后加上的 XYZ 平移（米）
+    # 以下 12 项依次为食指、中指、无名指、小指，每指按 MCP、PIP、DIP 三个屈曲角排列。
+    # 校正角 = (原始角 − four_zero_rad 零位偏移) × four_angle_signs 方向符号（+1 或 −1）。
+    # 不在公共配置中设置 four_angle_signs：按 side 默认左手 -1、右手 +1。
+    # 如需逐关节标定，请在对应手的专用 YAML 中显式覆盖方向。
+    four_zero_rad: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # 可选 wrist_rotation：3×3 旋转矩阵，按行展开为 9 个浮点数；不填则使用对应左右手的默认旋转。
+
+    # 【retarget 在线】拇指：参考 joint_thumb，按 Wuji 关节语义生成目标，不改变速度 PD。
+    # 【Revo2 拇指切换】joint_thumb=新关节重映射；revo2_legacy=之前的骨链屈曲 + 根部 IK。
+    # 启动命令可加 thumb_mode:=revo2_legacy；运行中可在 retarget 节点修改同名参数。
+    # joint_thumb 使用下面参数；旧 revo2_legacy 使用原算法固定系数，不受下面的映射参数影响。
+    #thumb_mode: joint_thumb
+    thumb_mode: revo2_legacy
+    # Wuji 拇指原始 5 角顺序（rad）：CMC 旋转、CMC 屈曲、CMC 外展、MCP 屈曲、IP 屈曲。
+    # 根部独立映射对掌/侧摆：默认选 CMC 旋转；axis 可选 0=旋转、1=屈曲、2=外展。
+    thumb_meta_axis: 0
+    thumb_meta_sign: 1.0           # 输入方向，+1/-1；不是电机速度方向
+    thumb_meta_zero_deg: 0.0       # 根部输入零位（度）；在归一化前扣除
+    thumb_meta_range_deg: 45.0     # 根部有效输入量程（度）；越小越容易到满行程
+    # 屈曲输入各自先减零位、乘方向，再取正值；对应 CMC 屈曲、MCP 屈曲、IP 屈曲。
+    thumb_prox_cmc_sign: 1.0
+    thumb_prox_mcp_sign: 1.0
+    thumb_prox_ip_sign: 1.0
+    thumb_prox_cmc_zero_deg: 0.0
+    thumb_prox_mcp_zero_deg: 0.0
+    thumb_prox_ip_zero_deg: 0.0
+    # 三个权重会按总和归一化。这里是 Wuji 的起始值。
+    # MCP 权重较高，让“根关节弯、IP 直”的动作也产生明显屈曲；增大某项会降低其他项的相对占比。
+    thumb_prox_cmc_weight: 0.15
+    thumb_prox_mcp_weight: 0.60
+    thumb_prox_ip_weight: 0.25
+    thumb_prox_zero_deg: 0.0       # 加权屈曲指标的整体零位（度），不等于机器人角度零位
+    thumb_prox_range_deg: 60.0     # 加权屈曲指标的有效量程（度）；减小会增加同姿态下的屈曲目标
+    # 沿用参考命名：mcp 指机器人 thumb_tip 屈曲通道，cmp 指 thumb_base 根部通道。
+    # 模型目标 = clip(归一化输入 × 模型上限 × scale + 公共偏移 + 分关节偏移, 模型范围)。
+    thumb_mcp_scale: 1.0           # 屈曲输出增益；不再用旧路径 0.75 造成的约 85 SDK 算法上限
+    thumb_cmp_scale: 1.2           # 根部输出增益，沿用现有/参考配置起始值；不能解决真机根部反馈停在 59 的问题
+    thumb_joint_offset_deg: 6.0    # 两个机器人拇指关节共同加的偏移（度）
+    thumb_mcp_offset_deg: 0.0       # 屈曲额外偏移（度）；张手不能充分伸直时可减小
+    thumb_cmp_offset_deg: 0.0       # 根部额外偏移（度）
+    # 上面均为待观察/标定的起始映射；没有增加捏合接触约束，也没有修改 SDK 反馈行程端点。

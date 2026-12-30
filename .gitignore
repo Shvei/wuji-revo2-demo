@@ -1,0 +1,14 @@
+build/
+install/
+log/
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.cache/
+.ruff_cache/
+
+# 真机调试记录只保留在本地，回归测试数据仍需提交。
+/notes.txt
+/src/wuji_revo2_bringup/test/revo2_index_*.csv

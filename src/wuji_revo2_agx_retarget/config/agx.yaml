@@ -1,0 +1,14 @@
+/**:
+  ros__parameters:
+    # AGX is selected by retarget_backend:=agx, NOT by thumb_mode.
+    # This overlay intentionally does not replace shared bridge travel/control parameters.
+    # AGX travel / speed control lives in the separate revo2_control.yaml, not demo.yaml.
+    agx_solver_backend: proxqp       # proxqp | dogbox
+    agx_model_config: ""             # Empty: bundled Revo2 model profile.
+    agx_optimizer_config: ""         # Empty: bundled upstream optimizer profile.
+    agx_input_scale: 1.0             # Multiplies model preprocess.scale, not SDK travel.
+    agx_min_confidence: 0.1
+    agx_max_reach_m: 0.5
+    # Upstream permits finite bounded results when the iteration budget is reached.
+    # Set true to reject such results instead of using the best bounded iterate.
+    agx_require_convergence: false

@@ -1,0 +1,52 @@
+# AGX 后端专用 Revo2 行程 / 速度控制配置。
+# 原方案仍使用 wuji_revo2_bringup/config/demo.yaml，两份文件独立维护。
+# 本文件同时传给 AGX retarget 和 Revo2 bridge，保证行程映射一致。
+# 当前数值沿用拆分前的控制配置；未自动提速、回零或标定。
+# AGX 骨架/求解参数在相邻 agx.yaml；这里不放旧 thumb_mode/拇指映射参数。
+
+/**:
+  ros__parameters:
+    # 【重启生效】以下行程映射由 retarget 和 bridge 共用，须同时加载。
+    # 张手/握拳映射：以下是示例端点，不是真机标定结果。
+    # 六路顺序：拇指屈曲（thumb_tip）、拇指侧摆（thumb_base）、食指、中指、无名指、小指。
+    open_rad:   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]                   # 张手时的重定向目标角（rad）
+    closed_rad: [1.0472, 1.5184, 1.4661, 1.4661, 1.4661, 1.4661]  # 握拳时的重定向目标角（rad）
+    open_cmd:   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]                   # 张手对应的 SDK 位置档位，不是速度
+    closed_cmd: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0]       # 握拳对应的 SDK 位置档位，各指可反向标定
+
+    # 【重启生效】控制模式：
+    # 对齐参考项目：电流反馈仅用于观测，不设置软件电流停机阈值。
+    # 旧 max_abs_current_sdk / effective_max_abs_current_sdk 参数已弃用，填写也不生效。
+    # 本程序不改设备端电流参数；电机堵转等状态故障仍会禁用遥操。
+    control_mode: speed     # speed：按位置误差算速度并调用 speed_ctrl()；position：直接下发位置
+    max_units_per_s: 15.0   # 【bridge 在线】位置指令每秒最大变化档数。已开始的回零沿用原速，不参与速度 PD
+
+    # 【bridge 在线】以下全部速度参数可用 rqt_reconfigure 修改，按 Enter 生效，不自动写回文件。
+    # 速度模式：参考项目的 Python PD 每秒计算 100 次，常规硬件速度指令最多每秒发送 20 次。
+    # 先对目标角滤波：权重越大，越快跟上新目标，也越容易传入手套抖动。
+    target_filter_alpha: 0.45                 # 小幅变化时，新目标在本次滤波中的权重
+    target_filter_fast_alpha: 0.9             # 大幅变化时使用的权重；参考算法实际取快、慢权重两者的较大值
+    target_filter_fast_threshold: 0.095993109 # 新目标与上次滤波目标相差至少约 5.5°（配置单位 rad）时切到快速滤波
+
+    # 基础角速度 = Kp × 位置误差 + Kd × 滤波后的误差变化率；误差 = 滤波目标角 − 实测角。
+    velocity_kp: 10.0                # 跟随落后且速度未到上限时，增大它会提高追赶速度；过大可能振荡
+    velocity_kd: 0.0                # 误差变化率增益；0 表示只用比例控制
+    derivative_alpha: 0.25          # 最新误差变化率的滤波权重；Kd 为 0 时不影响输出
+    velocity_deadband: 0.013962634  # 食指、中指、小指的位置误差死区（rad，约 0.8°）；区内输出零速
+    velocity_max: 4.5               # PD 角速度幅值上限（rad/s）；不是 SDK 速度档位
+    velocity_slew_rate: 1.0         # 每次软件更新允许的角速度变化量（rad/s），不是每秒的加速度；换向先清零
+
+    # 分指调节：以下倍率作用于该指的速度，不改变控制频率。
+    thumb_velocity_deadband: 0.020943951  # 拇指两关节的位置误差死区（rad，约 1.2°）
+    thumb_velocity_min: 0.0               # 死区外的最小角速度补偿（rad/s）；0 关闭，仍受近目标制动限制
+    thumb_velocity_kp_scale: 2.4          # 拇指两关节的倍率，乘在整个 PD 输出上
+    thumb_velocity_brake_zone: 0.209439510 # 拇指近目标制动区宽度（rad，约 12°）
+    thumb_velocity_brake_max: 1.256637061  # 制动区内按此值 × |误差| / 区宽限速（rad/s）；越近越慢
+    ring_velocity_deadband: 0.020943951   # 无名指的位置误差死区（rad，约 1.2°）
+    ring_velocity_min: 0.0                # 无名指死区外的最小角速度补偿（rad/s）；0 关闭
+    ring_velocity_kp_scale: 1.5           # 无名指的倍率，乘在整个 PD 输出上
+    four_finger_extension_velocity_scale: 1.5  # 食指到小指伸张时（关节角速度为负）的速度倍率，不作用于屈曲
+
+    # pyAgxArm 输出：先把 rad/s 换成 SDK 速度档位，再限幅并取整。sent_speed 显示的是档位，不是实测速度。
+    sdk_speed_per_rad_s: 20.0 # 每 1 rad/s 对应的 SDK 速度档数；此系数是示例值，未经真机标定
+    max_abs_speed_sdk: 100    # 每路最终允许的范围为 ±100；单路峰值约为 min(velocity_max × sdk_speed_per_rad_s, max_abs_speed_sdk)

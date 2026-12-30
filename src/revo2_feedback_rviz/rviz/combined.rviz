@@ -1,0 +1,85 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Enabled: true
+  Global Options:
+    Background Color: 28; 33; 42
+    Fixed Frame: glove_world
+    Frame Rate: 30
+  Displays:
+  - Class: rviz_default_plugins/Axes
+    Name: Reference axes
+    Enabled: true
+    Reference Frame: <Fixed Frame>
+    Length: 0.04
+    Radius: 0.001
+  - Class: rviz_default_plugins/RobotModel
+    Name: Wuji Glove (21 DoF)
+    Enabled: true
+    Description Source: Topic
+    Description Topic:
+      Value: glove_robot_description
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Depth: 1
+    Alpha: 1
+    Collision Enabled: false
+    Visual Enabled: true
+    TF Prefix: ''
+  - Class: rviz_default_plugins/RobotModel
+    Name: Revo2 actual feedback (6 measured channels + mimic)
+    Enabled: true
+    Description Source: Topic
+    Description Topic:
+      Value: revo2_robot_description
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Depth: 1
+    Alpha: 1
+    Collision Enabled: false
+    Visual Enabled: true
+    TF Prefix: ''
+  - Class: rviz_default_plugins/MarkerArray
+    Name: SDK skeleton (cyan)
+    Enabled: true
+    Topic:
+      Value: glove_skeleton_markers
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Tracking error and tuning data
+    Enabled: true
+    Topic:
+      Value: teleop_dashboard
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Depth: 1
+  Tools:
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/MoveCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Target Frame: <Fixed Frame>
+      Focal Point:
+        X: 0.12
+        Y: 0.03
+        Z: 0.18
+      Distance: 0.9
+      Pitch: 0.5
+      Yaw: -1.2
+Window Geometry:
+  Width: 1400
+  Height: 950

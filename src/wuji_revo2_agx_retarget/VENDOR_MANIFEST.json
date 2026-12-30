@@ -1,0 +1,24 @@
+{
+  "repository": "/home/shvei/agx-retargeting",
+  "commit": "23b04ef5f38def35ab9911c9b77b468f0a1e25c9",
+  "files": {
+    "LICENSE": "fd7471b148a0b7a49950398ad4775f019f0513e8b04d5c6934ee9997a164f762",
+    "__init__.py": "31eca3226c4c7122669c66735599b237b90c6427f794715dea8573e36e8b5a76",
+    "adapter.py": "685004c9ee50018d909bce822e6efd7fcc71df2214227a84353b1afad178a1a2",
+    "config/__init__.py": "ebb8577d2e77902949a756067074a87a2a4f19f38bba95e1b46d960a0e017a1b",
+    "config/optimizer_params.yaml": "ba877f52a740ff7533b97d1cd0bfcc9be7e39a06641bb9ba4d556f001810b2b8",
+    "config/revo2_params.yaml": "0f57e436be9ddd12640b583b85a55d5f633a812f223156732be104b5069e93eb",
+    "core/__init__.py": "f54bb92444854cffc8e402471f2177df16a34d138c04032d5918b49ef8c2862d",
+    "core/hand_model.py": "ed91f0b367c225d5ec43549b11e98e65644a4143107393f44a7fce14ad49463e",
+    "core/residual.py": "32f0b05582442e2dbd6cc39e804e19ad986a36248c35bd3766a69e18b1286eb8",
+    "core/retargeter.py": "1ef648e4dd0c4cb78de940654c33017caacd252465e7d1d1a79ecd52d8a08291",
+    "description/urdf/revo2/LICENSE": "247944c63de1573653722ba784f96123da267105b7b48577e0c8826a24b809f6",
+    "description/urdf/revo2/revo2_left_hand.urdf": "ff93930b518ca86f9c218d5630d76e6091cd20b345a3642dd86ebad2796d256a",
+    "description/urdf/revo2/revo2_right_hand.urdf": "1f901926403a5475b513fd541031e10803de51df9cc264159c5188b88205824c",
+    "opt/__init__.py": "4e00c3c117b4781203d8a09e7d7f90b1b8d8d824ae29bc5c1e5206216b4ebeef",
+    "opt/base_optimizer.py": "838d481147bbcd59a6fb3674b7332fce07dc7d0b50de4c1b59a8ac0b4607e03c",
+    "opt/dogbox_optimizer.py": "8beb781f3533d199659c6c3d78baf0e58907ffb8cb2b354fc1a9c2c22bd3deff",
+    "opt/proxqp_optimizer.py": "c524680170da3d98e80f2ac5955045dc526e510a5cf6083d00ca77c9972caa49",
+    "types.py": "5c873c3ba0ee86ecf49277c5f2ce84b02649b9e6f9dbcb678d5f053a87b6516a"
+  }
+}
